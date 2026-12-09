@@ -1,4 +1,4 @@
 {
-  "description": "miniature sniffle",
-  "kind": "task_summary"
+  "description": "Summarize release outcomes and identify services that need follow-up.",
+  "kind": "release_audit"
 }

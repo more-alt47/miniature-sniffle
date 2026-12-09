@@ -1,9 +1,19 @@
-# miniature-sniffle
+# Release Review Board
 
-Small offline task summary application. Python 3.11+.
+Summarize release outcomes and identify services that need follow-up.
+
+## Quick start
+
+Requires Python 3.11+. No third-party packages.
 
 ```sh
 python3 app.py sample.json
 ```
 
-Integration configuration is inert and not loaded by the application.
+## Preparing a release handoff
+
+Supply a JSON array with `service`, `environment`, and `state` fields. A state is `passed`, `failed`, or `pending`. The output counts release records by state and lists failed services once each. It does not deploy or roll back anything.
+
+Review one environment with `python3 app.py sample.json --environment staging`.
+
+The CLI reads the specified local JSON file. It does not load integration configuration.

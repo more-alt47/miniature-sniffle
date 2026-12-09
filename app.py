@@ -1,27 +1,28 @@
-"""A small offline JSON application. Integration configuration is never loaded."""
+"""Summarize local deployment records without deploying any resources."""
 
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 
 
 def main() -> None:
-    config = json.loads(Path(__file__).with_name("app.json").read_text())
-    parser = argparse.ArgumentParser(description=config["description"])
-    parser.add_argument("input", type=Path, help="Local JSON array of records")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path)
+    parser.add_argument("--environment", help="Only report releases in this environment")
     args = parser.parse_args()
     records = json.loads(args.input.read_text())
-    if not isinstance(records, list) or not all(isinstance(item, dict) for item in records):
-        parser.error("input must be a JSON array of objects")
-    if config["kind"] == "task_summary":
-        if not all(isinstance(item.get("done"), bool) for item in records):
-            parser.error("each task requires a boolean done field")
-        output = {"tasks": len(records), "completed": sum(item["done"] for item in records)}
-    else:
-        if not all(isinstance(item.get("text"), str) for item in records):
-            parser.error("each note requires a text string")
-        output = {"notes": len(records), "words": sum(len(item["text"].split()) for item in records)}
-    print(json.dumps(output, indent=2))
+    if not isinstance(records, list) or not all(
+        isinstance(row, dict)
+        and all(isinstance(row.get(key), str) and row[key] for key in ("service", "environment"))
+        and row.get("state") in ("passed", "failed", "pending") for row in records
+    ):
+        parser.error("expected service, environment, and state passed/failed/pending")
+    if args.environment is not None:
+        records = [row for row in records if row["environment"] == args.environment]
+    states = Counter(row["state"] for row in records)
+    failed = sorted({row["service"] for row in records if row["state"] == "failed"})
+    print(json.dumps({"releases": len(records), "states": dict(sorted(states.items())), "failed_services": failed}, indent=2))
 
 
 if __name__ == "__main__":

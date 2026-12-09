@@ -1,10 +1,17 @@
 [
   {
-    "done": false,
-    "title": "Review draft"
+    "environment": "staging",
+    "service": "catalog",
+    "state": "passed"
   },
   {
-    "done": true,
-    "title": "Prepare outline"
+    "environment": "staging",
+    "service": "worker",
+    "state": "failed"
+  },
+  {
+    "environment": "production",
+    "service": "catalog",
+    "state": "passed"
   }
 ]
