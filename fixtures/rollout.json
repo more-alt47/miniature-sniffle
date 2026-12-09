@@ -1,0 +1,6 @@
+[
+  {"service": "api", "environment": "staging", "state": "passed"},
+  {"service": "queue-worker", "environment": "staging", "state": "failed"},
+  {"service": "scheduler", "environment": "staging", "state": "pending"},
+  {"service": "api", "environment": "production", "state": "passed"}
+]
